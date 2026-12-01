@@ -21,7 +21,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: rfdetoni/bjorm
-          ref: ada6a4b8a70819c16e70a049c95640d3a7ef31ba
+          ref: 4822504705c8529f5726450a1c0ce1a6dd7ce788
           path: bjorm-lib
       - uses: actions/setup-java@v4
         with:

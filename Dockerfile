@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1.7
 # Exact BJORM source ref; never fetch an unpinned main in a production build.
 FROM docker.io/library/maven:3.9-eclipse-temurin-25 AS build
-ARG BJORM_REF=ada6a4b8a70819c16e70a049c95640d3a7ef31ba
+ARG BJORM_REF=4822504705c8529f5726450a1c0ce1a6dd7ce788
 WORKDIR /build
 RUN git init /build/bjorm && cd /build/bjorm && \
     git remote add origin https://github.com/rfdetoni/bjorm.git && \
