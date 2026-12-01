@@ -12,7 +12,7 @@ import com.github.rfdetoni.bjorm.SqlPredicate;
 import com.github.rfdetoni.bjorm.demo.api.PageResult;
 import com.github.rfdetoni.bjorm.demo.api.ProductInput;
 import com.github.rfdetoni.bjorm.demo.domain.Product;
-import com.github.rfdetoni.bjorm.demo.domain.Product_;
+import com.github.rfdetoni.bjorm.demo.domain.WProduct;
 import org.springframework.stereotype.Service;
 import java.math.BigDecimal;
 import java.sql.SQLException;
@@ -28,7 +28,7 @@ public class ProductService {
     /** Typed predicate reused by Page and Slice; sorting is validated by generated property metadata. */
     private static SqlPredicate nameFilter(String search) {
         return search == null || search.isBlank() ? null :
-            Product_.name.like("%" + search.strip().replace("%", "\\%").replace("_", "\\_") + "%");
+            WProduct.product.name.like("%" + search.strip().replace("%", "\\%").replace("_", "\\_") + "%");
     }
 
     public Page<Product> springPage(String search, Pageable pageable) {
@@ -45,7 +45,7 @@ public class ProductService {
     }
 
     public Product find(UUID id) {
-        return db.findOne(Product.class, Product_.id.eq(id))
+        return db.findOne(Product.class, WProduct.product.id.eq(id))
             .orElseThrow(() -> new NoSuchElementException("Produto não encontrado"));
     }
 
@@ -74,9 +74,9 @@ public class ProductService {
         if ((long) page * size > pages.maxOffset())
             throw new IllegalArgumentException("OFFSET excede bjorm.pagination.max-offset=" + pages.maxOffset() + "; utilize /api/products/cursor");
         SqlPredicate where = search == null || search.isBlank() ? null :
-            Product_.name.like("%" + search.strip().replace("%", "\\%").replace("_", "\\_") + "%");
+            WProduct.product.name.like("%" + search.strip().replace("%", "\\%").replace("_", "\\_") + "%");
         SqlOrder ordering = order(sort, descending);
-        var select = db.select(Product.class).orderBy(ordering, Product_.id.asc()).limit(size).offset(page * size);
+        var select = db.select(Product.class).orderBy(ordering, WProduct.product.id.asc()).limit(size).offset(page * size);
         if (where != null) select.where(where);
         List<?> items = compact
             ? select.fields("id", "name", "price", "stock", "version").fetch()
@@ -108,10 +108,10 @@ public class ProductService {
 
     private static SqlOrder order(String name, boolean descending) {
         var field = switch (name == null ? "name" : name) {
-            case "name" -> Product_.name;
-            case "price" -> Product_.price;
-            case "stock" -> Product_.stock;
-            case "version" -> Product_.version;
+            case "name" -> WProduct.product.name;
+            case "price" -> WProduct.product.price;
+            case "stock" -> WProduct.product.stock;
+            case "version" -> WProduct.product.version;
             default -> throw new IllegalArgumentException("Ordenação inválida");
         };
         return descending ? field.desc() : field.asc();
